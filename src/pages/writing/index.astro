@@ -1,63 +1,25 @@
 ---
-import BaseLayout from "../../layouts/base.astro";
-import PageIntro from "../../components/page-intro.astro";
-
-const notes = [
-  {
-    title: "AMR solver notes",
-    label: "research",
-    status: "drafting",
-    description:
-      "Finite-volume decisions, verification cases, mesh refinement notes, and solver architecture tradeoffs.",
-  },
-  {
-    title: "homelab operations log",
-    label: "systems",
-    status: "planned",
-    description:
-      "Service setup, monitoring choices, backup procedures, access rules, and recovery checklists.",
-  },
-  {
-    title: "technical project writeups",
-    label: "projects",
-    status: "planned",
-    description:
-      "Problem framing, implementation notes, what broke, what improved, and what should happen next.",
-  },
-];
+import ArchivePage from "../../components/archive-page.astro";
 ---
 
-<BaseLayout
-  title="writing · colin vargas"
-  description="Technical notes and project writeups by Colin Vargas."
+<ArchivePage
+  title="Engineering notes"
+  description="Two observations from Colin’s work on simulation and service operations."
+  section="Founder’s archive / Writing"
   active="writing"
 >
-  <PageIntro
-    eyebrow="writing / notes"
-    title="technical notes with enough context to be useful later."
-    description="This page is the staging area for research notes, infrastructure runbooks, and project writeups that turn scattered work into reusable documentation."
-  />
-
-  <section class="writing-list">
-    {notes.map((note) => (
-      <article class="writing-item surface-panel">
-        <div class="writing-topline">
-          <p class="eyebrow">{note.label}</p>
-          <span>{note.status}</span>
-        </div>
-        <h2>{note.title}</h2>
-        <p>{note.description}</p>
-      </article>
-    ))}
+  <section class="content-band split-copy">
+    <h2>A conserved total can hide a changing shape</h2>
+    <div>
+      <p>In the scalar transport experiment, a pulse went around a periodic grid ten times. Its total mass barely changed, yet its peak flattened out. Checking the field against the expected shape exposed error that the mass check could never show.</p>
+      <a class="action-link" href="/projects/adaptive-cfd-solver">The solver experiment <span aria-hidden="true">→</span></a>
+    </div>
   </section>
-
-  <section class="surface-panel writing-note">
-    <p class="eyebrow">publishing rule</p>
-    <h2>Every note should explain the problem, the decision, and the next move.</h2>
-    <p>
-      The goal is not a perfect blog archive on day one. The goal is a practical
-      record that makes research, systems work, and project development easier to
-      resume after context fades.
-    </p>
+  <section class="content-band split-copy">
+    <h2>Check what the player sees</h2>
+    <div>
+      <p>A Minecraft server can accept connections after a restart and still load the wrong world. Reconnecting and finding a familiar build tests a part of recovery that a network check misses.</p>
+      <a class="action-link" href="/projects/minecraft-server-operations">Minecraft server operations <span aria-hidden="true">→</span></a>
+    </div>
   </section>
-</BaseLayout>
+</ArchivePage>

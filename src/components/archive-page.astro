@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../layouts/base.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  section?: string;
+  active?: string;
+}
+
+const { title, description, section = "Founder’s archive", active = "" } = Astro.props;
+---
+
+<BaseLayout studio title={`${title} · Urmom Systems`} description={description} active={active}>
+  <div class="studio-wrap">
+    <header class="inner-head">
+      <p class="kicker">{section}</p>
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+    </header>
+    <slot />
+  </div>
+</BaseLayout>

@@ -7,7 +7,7 @@ import cloudflare from "@astrojs/cloudflare";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://www.urmom.systems",
+  site: "https://urmom.systems",
   vite: {
     plugins: [tailwindcss()],
   },

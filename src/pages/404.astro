@@ -1,22 +1,13 @@
 ---
-import BaseLayout from "../layouts/base.astro";
+import ArchivePage from "../components/archive-page.astro";
 ---
 
-<BaseLayout
-  title="404 · page not found"
-  description="page not found."
+<ArchivePage
+  title="Page not found"
+  description="This link doesn’t lead to a page on Urmom Systems."
+  section="404"
 >
-  <section class="not-found surface-panel">
-    <p class="eyebrow">404 / routing failure</p>
-    <h1>this page wandered off.</h1>
-    <p>
-      either the link is broken, the route does not exist yet, or the internet has once
-      again demonstrated its commitment to disorder.
-    </p>
-
-    <div class="button-row">
-      <a class="button primary" href="/">return home</a>
-      <a class="button ghost" href="/systems">check systems</a>
-    </div>
-  </section>
-</BaseLayout>
+  <div class="content-band">
+    <a class="action-link" href="/">Back to the studio <span aria-hidden="true">→</span></a>
+  </div>
+</ArchivePage>

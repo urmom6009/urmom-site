@@ -1,199 +1,117 @@
 ---
 import BaseLayout from "../layouts/base.astro";
-import PageIntro from "../components/page-intro.astro";
-import HeadshotCard from "../components/headshot-card.astro";
-
-const strengths = [
-  "computational fluid dynamics",
-  "finite-volume methods",
-  "adaptive mesh refinement",
-  "propulsion and combustion direction",
-  "linux infrastructure",
-  "technical writing",
-];
-
-const experience = [
-  {
-    role: "Aerospace engineering graduate student",
-    org: "Arizona State University",
-    date: "current",
-    points: [
-      "Focusing graduate work around numerical methods, CFD, propulsion, and high-fidelity simulation.",
-      "Building toward AMR-capable solver workflows with a practical eye for verification and post-processing.",
-      "Translating research direction into documented systems, project pages, and reusable technical notes.",
-    ],
-  },
-  {
-    role: "Computational systems builder",
-    org: "urmom.systems",
-    date: "ongoing",
-    points: [
-      "Maintaining public and private infrastructure for status pages, dashboards, service routing, and monitoring.",
-      "Using Linux, Cloudflare, Uptime Kuma, and small automation scripts to make personal systems visible and maintainable.",
-      "Treating infrastructure as a design problem: useful first, polished second, reckless never.",
-    ],
-  },
-];
-
-const skillGroups = [
-  {
-    label: "research",
-    items: ["CFD", "finite volume", "AMR", "verification", "ParaView"],
-  },
-  {
-    label: "programming",
-    items: ["C++", "Python", "Astro", "Bash", "Git"],
-  },
-  {
-    label: "systems",
-    items: ["Linux", "Docker", "Cloudflare", "Uptime Kuma", "DNS"],
-  },
-];
-
-const projectHighlights = [
-  {
-    title: "adaptive cfd solver development",
-    description:
-      "A research path toward conservative, AMR-capable solver workflows for aerospace flow problems.",
-    href: "/projects/adaptive-cfd-solver",
-  },
-  {
-    title: "urmom.systems infrastructure",
-    description:
-      "A public/private infrastructure stack for status, monitoring, routing, dashboards, and deployment visibility.",
-    href: "/projects/urmom-systems-infrastructure",
-  },
-  {
-    title: "minecraft server operations",
-    description:
-      "A practical operations project around game server hosting, backups, updates, monitoring, and access control.",
-    href: "/projects/minecraft-server-operations",
-  },
-];
 ---
 
 <BaseLayout
-  title="about · colin vargas"
-  description="online resume for colin vargas, aerospace engineering graduate student and computational systems builder."
+  studio
   active="about"
+  title="About the studio · Urmom Systems"
+  description="Meet Colin Vargas, the founder of Urmom Systems, an independent software studio building tools for small teams."
 >
-  <PageIntro
-    eyebrow="about / online resume"
-    title="aerospace engineering, numerical methods, and infrastructure with a pulse."
-    description="I am an aerospace engineering graduate student focused on CFD, propulsion, numerical methods, and the practical systems work that keeps technical projects alive after the first successful run."
-  />
-
-  <section class="about-grid resume-profile">
-    <div class="about-copy surface-panel">
-      <p>
-        I’m Colin Vargas, an aerospace engineering master’s student at ASU. My
-        technical center of gravity is computational fluid dynamics, numerical
-        methods, and propulsion-relevant simulation.
-      </p>
-
-      <p>
-        The longer-term goal is to build simulation tools that handle messy physics
-        without hiding behind toy problems: conservation, mesh refinement,
-        verification, combustion direction, and workflows that make results easier
-        to inspect and explain.
-      </p>
-
-      <p>
-        Outside the formal research lane, I build and operate personal
-        infrastructure under <strong>urmom.systems</strong>. It is part portfolio,
-        part lab bench, and part reminder that engineering taste includes knowing
-        where the logs are.
-      </p>
-
-      <div class="resume-strengths" aria-label="focus areas">
-        {strengths.map((item) => (
-          <span>{item}</span>
-        ))}
+  <div class="studio-wrap">
+    <section class="inner-head founder-intro" aria-labelledby="about-title">
+      <div>
+        <p class="kicker">About the studio</p>
+        <h1 id="about-title">Hi, I’m Colin.</h1>
+        <p class="lead">I’m building Urmom Systems, an independent software studio for small teams.</p>
       </div>
-    </div>
+      <figure class="founder-photo">
+        <img src="/colin-vargas-headshot.jpg" width="4292" height="4292" alt="Colin Vargas" />
+        <figcaption>Colin Vargas <span>Founder</span></figcaption>
+      </figure>
+    </section>
 
-    <HeadshotCard src="/colin-vargas-headshot.jpg" />
-  </section>
+    <section class="content-band split-copy" aria-labelledby="focus-title">
+      <div>
+        <p class="kicker">Studio focus</p>
+        <h2 id="focus-title">The work between people.</h2>
+      </div>
+      <div class="about-body">
+        <p>I’m interested in the parts of a job that depend on two people having the same information. Small teams across industries run into this every day, whether they’re agreeing on a time, sharing details, or waiting for a decision.</p>
+        <p>Chord is where I’m starting. For a musician and a booker in Metro Phoenix, one open slot means agreeing on the date, set time, and pay. That’s the exchange I’m designing around.</p>
+        <a class="plain-link" href="/chord">Explore Chord <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
 
-  <section class="resume-snapshot">
-    {skillGroups.map((group) => (
-      <article class="surface-panel snapshot-card">
-        <p class="eyebrow">{group.label}</p>
-        <ul class="tag-list">
-          {group.items.map((item) => (
-            <li>{item}</li>
-          ))}
-        </ul>
-      </article>
-    ))}
-  </section>
+    <section class="content-band split-copy" id="resume" aria-labelledby="background-title">
+      <div>
+        <p class="kicker">Founder background</p>
+        <h2 id="background-title">Engineering and systems.</h2>
+      </div>
+      <div class="about-body">
+        <p>My background is in aerospace engineering, computational fluid dynamics, and operating Linux infrastructure. My personal portfolio covers that work, including simulation research and the systems I run.</p>
+        <div class="about-links">
+          <a class="plain-link" href="https://colinvargas.com">Personal portfolio <span aria-hidden="true">↗</span></a>
+          <a class="plain-link" href="/resume.pdf" download>Download résumé (PDF) <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
 
-  <section class="online-resume-section">
-    <div class="section-heading">
-      <p class="eyebrow">experience</p>
-      <h2>what I am doing now</h2>
-    </div>
-
-    <div class="resume-timeline">
-      {experience.map((item) => (
-        <article class="surface-panel resume-entry resume-role">
-          <div class="resume-role-topline">
-            <div>
-              <p class="eyebrow">{item.org}</p>
-              <h3>{item.role}</h3>
-            </div>
-            <span>{item.date}</span>
-          </div>
-
-          <ul>
-            {item.points.map((point) => (
-              <li>{point}</li>
-            ))}
-          </ul>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <section class="online-resume-section">
-    <div class="section-heading">
-      <p class="eyebrow">selected work</p>
-      <h2>projects with receipts</h2>
-    </div>
-
-    <div class="resume-project-grid">
-      {projectHighlights.map((project) => (
-        <a class="surface-panel resume-project" href={project.href}>
-          <h3>{project.title}</h3>
-          <p>{project.description}</p>
-          <span class="text-link">open project -></span>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <section id="contact" class="surface-panel contact-band">
-    <div>
-      <p class="eyebrow">contact</p>
-      <h2>send the packet.</h2>
-      <p>
-        For research, engineering, teaching, infrastructure, or professional
-        opportunities, email is the cleanest route.
-      </p>
-    </div>
-
-    <div class="contact-actions">
-      <a class="button primary" href="mailto:your-email@example.com">
-        email me
-      </a>
-
-      <a class="button ghost" href="https://github.com/urmom6009">
-        github
-      </a>
-
-      <a class="button ghost" href="https://www.linkedin.com/in/your-linkedin">
-        linkedin
-      </a>
-    </div>
-  </section>
+    <section class="content-band split-copy" id="contact" aria-labelledby="about-contact-title">
+      <div>
+        <p class="kicker">Contact</p>
+        <h2 id="about-contact-title">Get in touch.</h2>
+      </div>
+      <div class="about-body">
+        <p>Have a question about the studio, or a workflow you think I should see?</p>
+        <a class="action-link" href="mailto:me@colinvargas.com">Email Colin <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .founder-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.6fr);
+    gap: clamp(2rem, 7vw, 7rem);
+    align-items: center;
+  }
+  .founder-photo {
+    width: 100%;
+    max-width: 23rem;
+    margin: 0;
+    justify-self: end;
+  }
+  .founder-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+  .founder-photo figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.65rem;
+    font:
+      500 0.73rem/1.4 "IBM Plex Mono",
+      ui-monospace,
+      monospace;
+  }
+  .about-body p {
+    max-width: 55ch;
+    line-height: 1.6;
+    margin: 0 0 1.1rem;
+  }
+  .about-links {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem 1.6rem;
+    flex-wrap: wrap;
+  }
+  #contact,
+  #resume {
+    scroll-margin-top: 5rem;
+  }
+  @media (max-width: 740px) {
+    .founder-intro {
+      grid-template-columns: 1fr;
+    }
+    .founder-photo {
+      justify-self: start;
+      max-width: 19rem;
+    }
+  }
+</style>
