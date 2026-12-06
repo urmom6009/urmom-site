@@ -1,0 +1,156 @@
+---
+import BaseLayout from "../layouts/base.astro";
+
+const email = "me@colinvargas.com";
+const subject = encodeURIComponent("Urmom Systems tech support");
+const generalInquiry = `mailto:${email}?subject=${subject}`;
+
+const services = [
+  {
+    id: "home",
+    title: "Tech help at home",
+    description: "For older adults and anyone who wants step-by-step help with everyday tech.",
+    examples: [
+      "Set up a phone, tablet, or computer.",
+      "Figure out why your printer or home Wi-Fi stopped working.",
+      "Get help with email, apps, or account settings.",
+    ],
+    label: "Email about home tech",
+    opener: "I’m looking for help with technology at home.",
+  },
+  {
+    id: "small-business",
+    title: "Tech help for small businesses",
+    description: "For owners and small teams who need help setting up tools or getting back to work.",
+    examples: [
+      "Set up work devices or connect printers and Wi-Fi.",
+      "Set up team email or shared access to files.",
+      "Troubleshoot recurring device or software problems.",
+    ],
+    label: "Email about business tech",
+    opener: "I’m looking for tech support for my small business.",
+  },
+];
+---
+
+<BaseLayout
+  studio
+  title="Tech support in Metro Phoenix · Urmom Systems"
+  description="Remote and on-site tech support in Metro Phoenix for older adults, households, and small businesses. Ask Urmom Systems for help with devices, printers, Wi-Fi, or email."
+>
+  <section class="support-intro" aria-labelledby="support-title">
+    <div class="studio-wrap">
+      <p class="kicker support-location">Tech support · Metro Phoenix</p>
+      <h1 id="support-title">Get help with everyday tech.</h1>
+      <p class="lead">I’m Colin from Urmom Systems. I help people and small businesses set up and troubleshoot everyday tech. Ask for remote support or an on-site appointment in Metro Phoenix.</p>
+      <a class="support-action intro-action" href={generalInquiry}>Email Colin <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+
+  <div class="studio-wrap support-options">
+    {services.map(({ id, title, description, examples, label, opener }) => (
+      <section id={id} class="support-option" aria-labelledby={`${id}-title`}>
+        <h2 id={`${id}-title`}>{title}</h2>
+        <p>{description}</p>
+        <ul>
+          {examples.map((example) => <li>{example}</li>)}
+        </ul>
+        <a class="support-action" href={`${generalInquiry}&body=${encodeURIComponent(`Hi Colin,\r\n\r\n${opener}\r\n\r\nDevice or service:\r\nWhat I’m trying to do:\r\nWhat’s happening:\r\nRemote or on-site preference:\r\n`)}`}>
+          {label} <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+    ))}
+  </div>
+
+  <p class="studio-wrap support-contact">
+    You can reach me at <a class="plain-link" href={generalInquiry}>{email}</a>.
+  </p>
+</BaseLayout>
+
+<style>
+  .support-intro {
+    padding-block: clamp(3.25rem, 8vw, 6.75rem);
+    background: #08080b;
+    color: #c5f0ff;
+  }
+  .support-location {
+    padding-left: 0.75rem;
+    border-left: 3px solid #ff007a;
+    font-size: 0.85rem;
+  }
+  .support-intro h1 {
+    max-width: 15ch;
+    margin: 0.4em 0 0.32em;
+    font-size: clamp(2.75rem, 7vw, 6.15rem);
+  }
+  .support-intro .lead {
+    max-width: 53ch;
+    color: inherit;
+    font-size: clamp(1.16rem, 2.2vw, 1.4rem);
+    line-height: 1.5;
+  }
+  .support-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .intro-action {
+    margin-top: 1.5rem;
+    border-color: #c5f0ff;
+    background: #c5f0ff;
+    color: #08080b;
+  }
+  .support-action:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+  .intro-action:focus-visible {
+    outline-color: #ff007a;
+  }
+  .support-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 4vw, 3rem);
+    padding-block: clamp(2.25rem, 6vw, 4rem) 1.25rem;
+  }
+  .support-option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(1.15rem, 3vw, 2.25rem);
+    border: 1px solid var(--rule);
+    scroll-margin-top: 1rem;
+    font-size: 1.07rem;
+  }
+  .support-option h2 {
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+  }
+  .support-option ul {
+    margin: 1rem 0 1.4rem;
+    padding-left: 1.25rem;
+    line-height: 1.55;
+  }
+  .support-option li + li {
+    margin-top: 0.35rem;
+  }
+  .support-option .support-action {
+    margin-top: auto;
+  }
+  .support-contact {
+    padding-block: 0.75rem 3rem;
+    overflow-wrap: anywhere;
+    font-size: 1.05rem;
+  }
+  @media (max-width: 680px) {
+    .support-options {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
