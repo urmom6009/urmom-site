@@ -46,7 +46,7 @@ const services = [
       <p class="kicker support-location">Tech support · Metro Phoenix</p>
       <h1 id="support-title">Tech help for home and work.</h1>
       <p class="lead">I’m Colin from Urmom Systems. I help people and small businesses set up and troubleshoot everyday tech. Ask for remote support or an on-site appointment in Metro Phoenix.</p>
-      <a class="support-action intro-action" href={generalInquiry}>Email Colin <span aria-hidden="true">↗</span></a>
+      <a class="support-action intro-action" href={generalInquiry}>Email Colin</a>
     </div>
   </section>
 
@@ -59,7 +59,7 @@ const services = [
           {examples.map((example) => <li>{example}</li>)}
         </ul>
         <a class="support-action" href={`${generalInquiry}&body=${encodeURIComponent(`Hi Colin,\r\n\r\n${opener}\r\n\r\nDevice or service:\r\nWhat I’m trying to do:\r\nWhat’s happening:\r\nRemote or on-site preference:\r\n`)}`}>
-          {label} <span aria-hidden="true">↗</span>
+          {label}
         </a>
       </section>
     ))}
@@ -97,7 +97,6 @@ const services = [
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
     min-height: 3rem;
     padding: 0.55rem 0.9rem;
     border: 1px solid currentColor;
