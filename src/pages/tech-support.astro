@@ -35,15 +35,18 @@ const services = [
 
 <BaseLayout
   studio
-  title="Tech support in Metro Phoenix · Urmom Systems"
+  active="tech-support"
+  title="Phoenix Tech Support | Urmom Systems"
   description="Remote and on-site tech support in Metro Phoenix for older adults, households, and small businesses. Ask Urmom Systems for help with devices, printers, Wi-Fi, or email."
+  socialImage="/images/urmom-tech-support-social.png"
+  socialImageAlt="Urmom Systems offers remote and on-site tech help for homes and small businesses in Metro Phoenix."
 >
   <section class="support-intro" aria-labelledby="support-title">
     <div class="studio-wrap">
       <p class="kicker support-location">Tech support · Metro Phoenix</p>
-      <h1 id="support-title">Get help with everyday tech.</h1>
+      <h1 id="support-title">Tech help for home and work.</h1>
       <p class="lead">I’m Colin from Urmom Systems. I help people and small businesses set up and troubleshoot everyday tech. Ask for remote support or an on-site appointment in Metro Phoenix.</p>
-      <a class="support-action intro-action" href={generalInquiry}>Email Colin <span aria-hidden="true">↗</span></a>
+      <a class="support-action intro-action" href={generalInquiry}>Email Colin</a>
     </div>
   </section>
 
@@ -56,7 +59,7 @@ const services = [
           {examples.map((example) => <li>{example}</li>)}
         </ul>
         <a class="support-action" href={`${generalInquiry}&body=${encodeURIComponent(`Hi Colin,\r\n\r\n${opener}\r\n\r\nDevice or service:\r\nWhat I’m trying to do:\r\nWhat’s happening:\r\nRemote or on-site preference:\r\n`)}`}>
-          {label} <span aria-hidden="true">↗</span>
+          {label}
         </a>
       </section>
     ))}
@@ -70,12 +73,13 @@ const services = [
 <style>
   .support-intro {
     padding-block: clamp(3.25rem, 8vw, 6.75rem);
-    background: #08080b;
-    color: #c5f0ff;
+    background: var(--brand-ink);
+    color: var(--brand-blue);
   }
   .support-location {
     padding-left: 0.75rem;
-    border-left: 3px solid #ff007a;
+    border-left: 3px solid var(--brand-pink);
+    color: inherit;
     font-size: 0.85rem;
   }
   .support-intro h1 {
@@ -93,7 +97,6 @@ const services = [
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
     min-height: 3rem;
     padding: 0.55rem 0.9rem;
     border: 1px solid currentColor;
@@ -102,16 +105,16 @@ const services = [
   }
   .intro-action {
     margin-top: 1.5rem;
-    border-color: #c5f0ff;
-    background: #c5f0ff;
-    color: #08080b;
+    border-color: var(--brand-blue);
+    background: var(--brand-blue);
+    color: var(--brand-ink);
   }
   .support-action:hover {
     text-decoration: underline;
     text-underline-offset: 0.22em;
   }
   .intro-action:focus-visible {
-    outline-color: #ff007a;
+    outline-color: var(--brand-pink);
   }
   .support-options {
     display: grid;
@@ -147,6 +150,9 @@ const services = [
     padding-block: 0.75rem 3rem;
     overflow-wrap: anywhere;
     font-size: 1.05rem;
+  }
+  .support-contact a {
+    text-decoration-color: currentColor;
   }
   @media (max-width: 680px) {
     .support-options {

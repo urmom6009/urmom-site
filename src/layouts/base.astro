@@ -4,18 +4,21 @@ import SiteHeader from "../components/site-header.astro";
 
 const {
   title = "Urmom Systems",
-  description = "An independent software studio developing Chord, a live-music booking tool for venues and artists.",
+  description = "Urmom Systems offers tech support in Metro Phoenix and is building Chord, a live-music booking tool for venues and artists.",
   active = "",
   studio = false,
+  socialImage = "/images/urmom-systems-social.png",
+  socialImageAlt = "Urmom Systems logo in hot pink and icy blue on a near-black background",
 } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
+const socialImageURL = new URL(socialImage, Astro.site).href;
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f6f3eb" />
+    <meta name="theme-color" content="#08080b" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
@@ -24,9 +27,18 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL("/images/patch-cable.webp", Astro.site).href} />
-    <meta property="og:image:alt" content="A coiled orange audio cable with two quarter-inch plugs" />
+    <meta property="og:image" content={socialImageURL} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={socialImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageURL} />
+    <meta name="twitter:image:alt" content={socialImageAlt} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <slot name="head" />
     <script is:inline>
       try {
@@ -43,11 +55,11 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
     </main>
     <footer class="site-footer">
       <div class="studio-wrap footer-inner">
-        <a class="brand footer-brand" href="/">
-          <img src="/favicon.svg" alt="" width="25" height="25" />
-          <span>Urmom Systems</span>
+        <a class="brand footer-brand" href="/" aria-label="Urmom Systems home">
+          <img src="/images/urmom-systems-lockup.svg" alt="" width="1689" height="381" loading="lazy" />
         </a>
         <nav aria-label="Footer navigation">
+          <a href="/tech-support/">Tech support</a>
           <a href="/projects">Engineering archive</a>
           <a href="/contact">Contact</a>
         </nav>

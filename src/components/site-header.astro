@@ -3,19 +3,19 @@ const { active = "" } = Astro.props;
 const links = [
   { href: "/chord", label: "Chord", key: "chord" },
   { href: "/about", label: "Studio", key: "about" },
+  { href: "/contact", label: "Contact", key: "contact" },
 ];
 ---
 <header class="site-header">
   <div class="studio-wrap nav-inner">
     <a class="brand" href="/" aria-label="Urmom Systems home">
-      <img src="/favicon.svg" alt="" width="32" height="32" />
-      <span>Urmom Systems</span>
+      <img src="/images/urmom-systems-lockup.svg" alt="" width="1689" height="381" />
     </a>
     <nav aria-label="Main navigation">
       {links.map(({ href, label, key }) => (
         <a href={href} aria-current={active === key ? "page" : undefined}>{label}</a>
       ))}
-      <a href="/contact" class="contact-nav" aria-current={active === "contact" ? "page" : undefined}>Contact <span aria-hidden="true">↗</span></a>
+      <a href="/tech-support/" class="nav-action" aria-current={active === "tech-support" ? "page" : undefined}>Tech support</a>
     </nav>
   </div>
 </header>
