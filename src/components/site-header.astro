@@ -3,6 +3,7 @@ const { active = "" } = Astro.props;
 const links = [
   { href: "/chord", label: "Chord", key: "chord" },
   { href: "/about", label: "Studio", key: "about" },
+  { href: "/contact", label: "Contact", key: "contact" },
 ];
 ---
 <header class="site-header">
@@ -14,7 +15,7 @@ const links = [
       {links.map(({ href, label, key }) => (
         <a href={href} aria-current={active === key ? "page" : undefined}>{label}</a>
       ))}
-      <a href="/contact" class="contact-nav" aria-current={active === "contact" ? "page" : undefined}>Contact <span aria-hidden="true">↗</span></a>
+      <a href="/tech-support/" class="nav-action" aria-current={active === "tech-support" ? "page" : undefined}>Tech support</a>
     </nav>
   </div>
 </header>
