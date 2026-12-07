@@ -13,6 +13,23 @@
 		"directory": "./dist",
 		"binding": "ASSETS"
 	},
+	"vars": {
+		"PUBLIC_OPENAI_ADS_PIXEL_ID": "HqQDRx5DLrzBdPncRKkPfi"
+	},
+	"send_email": [
+		{
+			"name": "SUPPORT_EMAIL",
+			"destination_address": "me@colinvargas.com",
+			"allowed_sender_addresses": ["requests@notify.urmom.systems"]
+		}
+	],
+	"ratelimits": [
+		{
+			"name": "SUPPORT_RATE_LIMITER",
+			"namespace_id": "176451001",
+			"simple": { "limit": 5, "period": 60 }
+		}
+	],
 	"observability": {
 		"enabled": true
 	}
