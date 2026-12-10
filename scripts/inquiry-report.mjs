@@ -41,15 +41,15 @@ async function reportChordPilot() {
   `);
   console.log("\nChord Phoenix pilot · Past 7 days");
   if (pilot.length) {
-    const labels = {
-      page_view: "Landing page views (includes reloads)",
-      walkthrough_view: "Walkthrough views (earlier site)",
-      email_click: "Feedback email clicks",
-      inquiry_accepted: "Accepted Chord feedback",
-    };
+    const labels = new Map([
+      ["page_view", "Landing page views (includes reloads)"],
+      ["walkthrough_view", "Walkthrough views (earlier site)"],
+      ["email_click", "Feedback email clicks"],
+      ["inquiry_accepted", "Accepted Chord feedback"],
+    ]);
     console.table(pilot.map(({ event, interest, ...dimensions }) => ({
       ...dimensions,
-      action: event === "inquiry_accepted" && interest === "beta" ? "Accepted beta signups" : labels[event],
+      action: event === "inquiry_accepted" && interest === "beta" ? "Accepted beta signups" : labels.get(event),
     })));
   } else console.log("No pilot landing views, walkthrough views, feedback email clicks, feedback submissions, or beta signups were recorded.");
 }
@@ -94,13 +94,13 @@ async function report() {
     FORMAT JSON
   `);
   console.log("\nInquiry outcomes by page and category");
-  const outcomeLabels = {
-    inquiry_accepted: "Accepted inquiry",
-    support_request_accepted: "Accepted technical support request (earlier form)",
-    email_prepared: "Email draft opened (earlier booking form)",
-  };
+  const outcomeLabels = new Map([
+    ["inquiry_accepted", "Accepted inquiry"],
+    ["support_request_accepted", "Accepted technical support request (earlier form)"],
+    ["email_prepared", "Email draft opened (earlier booking form)"],
+  ]);
   if (outcomes.length) {
-    console.table(outcomes.map(({ event, ...row }) => ({ ...row, event, outcome: outcomeLabels[event] })));
+    console.table(outcomes.map(({ event, ...row }) => ({ ...row, event, outcome: outcomeLabels.get(event) })));
   } else console.log("No accepted inquiries or booking email drafts were recorded.");
 
   await reportChordPilot();

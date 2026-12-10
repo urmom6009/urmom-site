@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { inquiries, inquiryRoles, type InquiryKind } from "@/lib/inquiries";
+import { inquiryDetails, inquiryRoles, type InquiryKind } from "@/lib/inquiries";
 import "./inquiry-form.css";
 
 type InquiryReply = { delivery: "accepted" | "simulated" } | { error: string };
@@ -22,7 +22,7 @@ async function postInquiry(form: HTMLFormElement): Promise<InquiryReply> {
 }
 
 export default function InquiryForm({ kind }: { kind: InquiryKind }) {
-  const details = inquiries[kind];
+  const details = inquiryDetails(kind);
   const prefix = kind === "technical_help" ? "support" : kind;
   const music = kind === "chord" || kind === "beta";
   const statusRef = useRef<HTMLParagraphElement>(null);

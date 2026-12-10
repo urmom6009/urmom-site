@@ -7,7 +7,7 @@ type Env = Parameters<typeof handleInquiries>[1] & {
   INTERACTIONS?: InteractionDataset;
 };
 
-const inquiryPaths = new Set<string>(Object.values(inquiries).map(inquiry => inquiry.path));
+const inquiryPaths = new Set<string>(inquiries.map(inquiry => inquiry.path));
 const resumePaths = new Set(["/resume", "/resume-backup"]);
 
 export default {

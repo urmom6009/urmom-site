@@ -98,24 +98,20 @@ const pageActions = new Map<Page, LinkAction>([
 ]);
 
 function linkAction(page: Page, target: Page, destination: URL): LinkAction | undefined {
-  const form = formKinds.find(kind => target === inquiries[kind].path && destination.hash === "#" + inquiries[kind].anchor);
-  if (form) return { event: "inquiry_click", interest: form };
+  const form = inquiries.find(({ path, anchor }) => target === path && destination.hash === "#" + anchor);
+  if (form) return { event: "inquiry_click", interest: form.kind };
   const action = pageActions.get(target);
   if (target !== page) return action;
   if (action?.event === "interest_click" && destination.origin !== location.origin) return action;
 }
 
-export function startAnalytics() {
-  const activePage = publicPage(location.pathname);
-  if (!activePage || paused()) return;
-  const page: Interaction["page"] = activePage;
-  const controller = new AbortController();
-  const { signal } = controller;
-  const context = entryContext(page, previousPage !== undefined && previousPage !== page);
-  previousPage = page;
-  function record(
-    event: Interaction["event"], placement: Interaction["placement"], interest: Interaction["interest"],
-  ) {
+type PageVisit = { page: Page; context: Attribution; signal: AbortSignal };
+type RecordInteraction = (
+  event: Interaction["event"], placement: Interaction["placement"], interest: Interaction["interest"],
+) => void;
+
+function createRecorder({ page, context, signal }: PageVisit): RecordInteraction {
+  return (event, placement, interest) => {
     if (signal.aborted || paused()) return;
     try { sessionStorage.setItem(cacheKey, JSON.stringify({ context, seen: Date.now() })); } catch { /* Storage is optional. */ }
     void fetch("/api/interaction", {
@@ -123,29 +119,35 @@ export function startAnalytics() {
       credentials: "omit", referrerPolicy: "origin", keepalive: true,
       body: JSON.stringify({ event, page, placement, interest, ...context, scope: "none", service: "none" }),
     }).catch(() => {});
-  }
-  queueMicrotask(() => record("page_view", "body", "none"));
+  };
+}
 
-  function click(event: MouseEvent) {
-    if (event.defaultPrevented || !(event.target instanceof Element)) return;
-    const link = event.target.closest<HTMLAnchorElement>("a[href]");
-    if (!link) return;
-    const placement = placementOf(link);
-    if (link.protocol === "mailto:") {
-      record("email_click", placement, mailInterest(link, page));
-      return;
-    }
-    const destination = siteDestination(link);
-    if (!destination) return;
-    const target = publicPage(destination.pathname);
-    if (!target) return;
-    forwardAttribution(link, destination, context);
-    const action = linkAction(page, target, destination);
-    if (action) record(action.event, placement, action.interest);
+function recordLinkClick(event: MouseEvent, { page, context }: PageVisit, record: RecordInteraction) {
+  if (event.defaultPrevented || !(event.target instanceof Element)) return;
+  const link = event.target.closest<HTMLAnchorElement>("a[href]");
+  if (!link) return;
+  const placement = placementOf(link);
+  if (link.protocol === "mailto:") {
+    record("email_click", placement, mailInterest(link, page));
+    return;
   }
-  document.addEventListener("click", click, { capture: true, signal });
-  document.addEventListener("auxclick", event => { if (event.button === 1) click(event); }, { capture: true, signal });
+  const destination = siteDestination(link);
+  if (!destination) return;
+  const target = publicPage(destination.pathname);
+  if (!target) return;
+  forwardAttribution(link, destination, context);
+  const action = linkAction(page, target, destination);
+  if (action) record(action.event, placement, action.interest);
+}
 
+function listenForLinks(visit: PageVisit, record: RecordInteraction) {
+  const options = { capture: true, signal: visit.signal };
+  const click = (event: MouseEvent) => recordLinkClick(event, visit, record);
+  document.addEventListener("click", click, options);
+  document.addEventListener("auxclick", event => { if (event.button === 1) click(event); }, options);
+}
+
+function listenForInquiries(signal: AbortSignal, record: RecordInteraction) {
   for (const form of document.querySelectorAll<HTMLFormElement>("form[data-inquiry-kind]")) {
     const kind = form.dataset.inquiryKind;
     if (!allowed(formKinds, kind)) continue;
@@ -154,5 +156,20 @@ export function startAnalytics() {
     }, { once: true, signal });
     form.addEventListener("studio:inquiry-accepted", () => record("inquiry_accepted", "request", kind), { signal });
   }
+}
+
+export function startAnalytics() {
+  const page = publicPage(location.pathname);
+  if (!page || paused()) return;
+
+  const controller = new AbortController();
+  const context = entryContext(page, previousPage !== undefined && previousPage !== page);
+  previousPage = page;
+  const visit = { page, context, signal: controller.signal };
+  const record = createRecorder(visit);
+
+  queueMicrotask(() => record("page_view", "body", "none"));
+  listenForLinks(visit, record);
+  listenForInquiries(visit.signal, record);
   return () => controller.abort();
 }
