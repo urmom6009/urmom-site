@@ -1,0 +1,14 @@
+.intro { padding-block: clamp(3rem, 6.5vw, 5.75rem); background: var(--hero-paper); border-bottom: 1px solid var(--rule); }
+.intro h1 { max-width: 17ch; margin: .2em 0; font-size: clamp(2.7rem, 6.5vw, 4rem); line-height: 1.04; }
+.lead { max-width: 56ch; font-size: 1.125rem; color: var(--soft-ink); margin-bottom: 1.35rem; }
+.services, .contactInner { padding-block: clamp(2.5rem, 5.5vw, 5rem); }
+.services h2, .contact h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }
+.topics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 3rem); margin-top: 1.55rem; }
+.topics article { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.topics h3 { font-size: 1.35rem; letter-spacing: -.02em; line-height: 1.2; margin-bottom: .5rem; }
+.topics p, .contact p { color: var(--soft-ink); }
+.contact { border-top: 1px solid var(--rule); background: var(--hero-paper); }
+.contactInner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.contactInner p { max-width: 53ch; margin-top: .65rem; }
+.contactInner a { flex-shrink: 0; }
+@media (max-width: 43rem) { .topics { grid-template-columns: 1fr; } .contactInner { align-items: flex-start; flex-direction: column; gap: .75rem; } }

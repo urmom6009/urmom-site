@@ -20,6 +20,16 @@ const studioGraph = [
 ];
 
 const services: Record<string, { name: string; serviceType: string[]; areaServed?: string }> = {
+  "/home/": {
+    name: "Home tech support",
+    serviceType: ["Device setup", "Home network troubleshooting", "Backup support"],
+    areaServed: "Metro Phoenix, Arizona",
+  },
+  "/sm-biz/": {
+    name: "Small-business tech support",
+    serviceType: ["Workstation setup", "Shared account access", "Small-business network support"],
+    areaServed: "Metro Phoenix, Arizona",
+  },
   "/book/": {
     name: "Technical setup and support",
     serviceType: ["Personal device support", "Team systems and workflows", "Infrastructure planning"],

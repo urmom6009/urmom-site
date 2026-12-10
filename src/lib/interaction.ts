@@ -1,10 +1,13 @@
+import { inquiries } from "./inquiries";
+
 // Both the browser and the collector use this vocabulary. No free-text fields enter the dataset.
-export const pages = ["/", "/about", "/book", "/chord", "/contact", "/projects", "/research", "/resume", "/tech-support", "/systems", "/writing", "/projects/adaptive-cfd-solver", "/projects/minecraft-server-operations", "/projects/urmom-systems-infrastructure"] as const;
+export const pages = ["/", "/about", "/book", "/chord", "/contact", "/projects", "/research", "/resume", "/tech-support", "/home", "/sm-biz", "/privacy", "/terms", "/systems", "/writing", "/projects/adaptive-cfd-solver", "/projects/minecraft-server-operations", "/projects/urmom-systems-infrastructure"] as const;
 const placements = ["hero", "offerings", "service", "studio", "request", "contact", "header", "footer", "walkthrough", "body"] as const;
-const interests = ["none", "technical_help", "general", "chord", "systems", "workflow"] as const;
-const channels = ["direct", "search", "social", "referral", "email", "paid", "partner", "other"] as const;
+export const formKinds = inquiries.map(definition => definition.kind);
+const interests = ["none", ...formKinds, "home_support", "small_business_support", "systems", "workflow"] as const;
+export const channels = ["direct", "search", "social", "referral", "email", "paid", "partner", "other"] as const;
 export const campaigns = ["none", "other", "technical-help", "chord-pilot", "studio-intro", "chord_phx_pilot"] as const;
-const events = ["page_view", "inquiry_click", "interest_click", "form_start", "email_click", "email_prepared", "support_request_accepted", "walkthrough_view"] as const;
+const events = ["page_view", "inquiry_click", "interest_click", "form_start", "email_click", "email_prepared", "support_request_accepted", "inquiry_accepted", "walkthrough_view"] as const;
 
 const scopes = ["none", "personal", "team", "enterprise"] as const;
 const services = ["none", "device", "network", "workflow", "infrastructure", "other"] as const;
@@ -20,19 +23,40 @@ export function allowed<T extends string>(values: readonly T[], value: unknown):
   return typeof value === "string" && (values as readonly string[]).includes(value);
 }
 
-export function parseInteraction(value: unknown): string[] | undefined {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return;
-  const record = value as Record<string, unknown>;
-  const schema = Object.entries(fields);
-  if (Object.keys(record).length !== schema.length) return;
+const schema = Object.entries(fields);
+const acceptanceRoutes = new Map<Interaction["event"], ReadonlyMap<string, string>>([
+  ["inquiry_accepted", new Map(inquiries.map(({ kind, path }) => [kind, path]))],
+  // Earlier versions recorded successful technical support requests under this event.
+  ["support_request_accepted", new Map([["technical_help", "/tech-support"]])],
+]);
+
+function orderedValues(input: ReadonlyMap<string, unknown>): string[] | undefined {
+  if (input.size !== schema.length) return;
   const blobs: string[] = [];
-  for (const [key, choices] of schema) {
-    const item = record[key];
-    if (!allowed(choices, item)) return;
-    blobs.push(item);
+  for (const [field, choices] of schema) {
+    const value = input.get(field);
+    if (!allowed(choices, value)) return;
+    blobs.push(value);
   }
-  if (record.event !== "email_prepared" && (record.scope !== "none" || record.service !== "none")) return;
-  if (record.event === "support_request_accepted" && (record.page !== "/tech-support" || record.placement !== "request" || record.interest !== "technical_help")) return;
+  return blobs;
+}
+
+function matchesEventContext({ event, scope, service, placement, interest, page }: Interaction): boolean {
+  if (event === "email_prepared") return true;
+  if (scope !== "none" || service !== "none") return false;
+  const routes = acceptanceRoutes.get(event);
+  if (!routes) return true;
+  return placement === "request" && routes.get(interest) === page;
+}
+
+export function parseInteraction(value: unknown): string[] | undefined {
+  if (value === null || typeof value !== "object") return;
+  if (Array.isArray(value)) return;
+  const input = new Map<string, unknown>(Object.entries(value));
+  const blobs = orderedValues(input);
+  if (!blobs) return;
+  // Event rules must inspect the same validated field values that will be written.
+  if (!matchesEventContext(Object.fromEntries(input) as Interaction)) return;
   return blobs;
 }
 

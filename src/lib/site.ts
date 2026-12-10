@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { isServicePath, studioOrigin, supportOrigin } from "./support-links";
 
-export const siteURL = "https://urmom.systems";
+export const siteURL = studioOrigin;
 export const studioName = "Urmom Systems";
 
 export function canonicalURL(path: string) {
-  return new URL(path.replace(/\/?$/, "/"), siteURL).href;
+  const cleanPath = path.replace(/\/$/, "");
+  return new URL(cleanPath + "/", isServicePath(cleanPath) ? supportOrigin : siteURL).href;
 }
 
 type PageOptions = { image?: string; imageAlt?: string; width?: number; height?: number; noindex?: boolean };
