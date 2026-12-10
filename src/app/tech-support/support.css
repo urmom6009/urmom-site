@@ -1,9 +1,9 @@
-.tech-page .tech-intro { padding-block: clamp(3rem, 7vw, 6rem); background: var(--night); color: var(--ice); }
-.tech-intro .kicker { color: var(--ice); }
+.tech-page .tech-intro { padding-block: clamp(3rem, 7vw, 6rem); background: var(--hero-paper); color: var(--ink); }
+.tech-intro .kicker { color: var(--soft-ink); }
 .tech-intro h1 { max-width: 16ch; margin-block: .35em; font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.04; }
-.tech-intro p:not(.kicker) { max-width: 52ch; color: #f6f9fb; font-size: 1.125rem; line-height: 1.55; }
+.tech-intro p:not(.kicker) { max-width: 52ch; color: var(--soft-ink); font-size: 1.125rem; line-height: 1.55; }
 .tech-intro .action-link { margin-top: 1.5rem; }
-.tech-intro :focus-visible { outline-color: var(--ice); }
+.tech-intro :focus-visible { outline-color: var(--focus); }
 .tech-options, .tech-request { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 6rem); padding-block: clamp(2.85rem, 6vw, 5rem); }
 .tech-options section { padding-top: 1rem; border-top: 1px solid var(--rule); }
 .tech-page h2 { font-size: clamp(1.75rem, 3.6vw, 2.5rem); line-height: 1.12; }
@@ -12,14 +12,4 @@
 .tech-options li + li { margin-top: .35rem; }
 .tech-request { border-top: 1px solid var(--rule); scroll-margin-top: 1rem; }
 .tech-request .plain-link { overflow-wrap: anywhere; }
-.tech-form:not([hidden]) { display: grid; gap: .5rem; }
-.tech-form label { font-weight: 600; }
-.tech-form > input, .tech-form textarea { width: 100%; min-height: 44px; padding: .72rem; border: 1px solid var(--soft-ink); border-radius: 3px; background: var(--hero-paper); color: var(--ink); font: inherit; }
-.tech-form textarea { resize: vertical; }
-.tech-form #support-email { margin-bottom: .8rem; }
-.tech-form .tech-hint { margin: 0 0 .4rem; font-size: .875rem; }
-.tech-form .tech-consent:not([hidden]) { display: flex; align-items: baseline; gap: .55rem; font-weight: 400; }
-.tech-form .action-link { justify-self: start; margin-top: .6rem; cursor: pointer; }
-.tech-form .action-link:disabled { opacity: .65; cursor: wait; }
-.tech-form [role='alert'] { color: var(--link); }
 @media (max-width: 700px) { .tech-options, .tech-request { grid-template-columns: 1fr; } }

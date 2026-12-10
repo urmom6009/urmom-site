@@ -16,7 +16,7 @@ export default function AboutPage() {
         <div>
           <h1 id="about-title">About Urmom Systems</h1>
           <p className="lead">I’m Colin Vargas. I started Urmom Systems in Phoenix to build software for small teams who need the same details to reach the right people.</p>
-          <a className="plain-link founder-contact" id="contact" data-placement="contact" href="mailto:me@colinvargas.com">Email Colin</a>
+          <a className="plain-link founder-contact" id="contact" data-placement="contact" href="/contact/#inquiry">Send me a note</a>
         </div>
         <img className="founder-photo" src="/images/colin-vargas.webp" width="720" height="720" alt="Colin Vargas at his graduation" />
       </section>
@@ -27,8 +27,8 @@ export default function AboutPage() {
         </div>
         <div className="about-body">
           <p>I ask people to walk me through a recent job. Where did they find the details? What did someone have to confirm twice? Those answers guide what I build.</p>
-          <p>Chord, the studio’s first concept, is a live-music booking tool in planning. I’m using a fictional booking to ask Metro Phoenix bookers how they confirm an act.</p>
-          <a className="plain-link" href="/chord/#walkthrough">See the Chord walkthrough <span aria-hidden="true">→</span></a>
+          <p>With Chord, I’m asking Metro Phoenix artists and bookers how they put a show together, from opening a slot to confirming the details.</p>
+          <a className="plain-link" href="/chord/">Explore Chord <span aria-hidden="true">→</span></a>
         </div>
       </section>
 

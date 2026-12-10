@@ -1,70 +1,72 @@
-export const supportInbox = "me@colinvargas.com";
+import { inquiries, inquiryRoles, isInquiryKind, type InquiryKind } from "./inquiries";
+
 const supportSender = "requests@notify.urmom.systems";
 const maxBodyBytes = 32 * 1024;
-const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
+const emailPattern = /^[^\s@,;<>\x00-\x1f]+@[^\s@,;<>\x00-\x1f]+\.[^\s@,;<>\x00-\x1f]+$/;
 
-export type FormValues = { email: string; message: string; measurement: boolean };
+export type FormValues = { email: string; message: string; role: string };
 export type RequestResult =
-  | { ok: true; eventId: string | null }
-  | { ok: false; status: number; error: string; values?: FormValues };
+  | { ok: true; kind: InquiryKind; delivery: "accepted" | "simulated" }
+  | { ok: false; status: number; error: string; kind?: InquiryKind; values?: FormValues };
 
 export interface SupportServices {
   SUPPORT_EMAIL?: {
     send(message: { from: string; to: string; replyTo: string; subject: string; text: string }): Promise<unknown>;
   };
   SUPPORT_RATE_LIMITER: { limit(input: { key: string }): Promise<{ success: boolean }> };
+  SUPPORT_INBOX?: string;
   SUPPORT_PREVIEW?: string;
-  PUBLIC_OPENAI_ADS_PIXEL_ID?: string;
 }
 
-export async function submitSupportRequest(request: Request, services: SupportServices): Promise<RequestResult> {
-  const origin = request.headers.get("Origin");
-  if (origin !== new URL(request.url).origin) {
-    return { ok: false, status: 403, error: "Open this page to send a support request." };
+export async function submitInquiry(request: Request, services: SupportServices): Promise<RequestResult> {
+  const url = new URL(request.url);
+  if (request.headers.get("Origin") !== url.origin) {
+    return { ok: false, status: 403, error: "Open the form on this website to send your message." };
   }
-
   if (request.headers.get("Content-Type")?.split(";", 1)[0] !== "application/x-www-form-urlencoded") {
     return { ok: false, status: 415, error: "The form could not be read. Please try again." };
   }
-
   const body = await readFormBody(request);
   if (body === null) {
     return { ok: false, status: 413, error: "The request is too long. Shorten your message and try again." };
   }
-
+  const path = url.pathname.replace(/\/$/, "");
   const fields = new URLSearchParams(body);
+  const kind = fields.get("kind") ?? (path === "/tech-support" ? "technical_help" : "");
+  if (!isInquiryKind(kind) || inquiries[kind].path !== path) {
+    return { ok: false, status: 400, error: "Choose a form on this page and try again." };
+  }
   const email = fields.get("email")?.trim() ?? "";
   const message = fields.get("message")?.trim() ?? "";
-  const measurement = fields.get("measurement") === "yes" && Boolean(services.PUBLIC_OPENAI_ADS_PIXEL_ID)
-    && request.headers.get("DNT") !== "1" && request.headers.get("Sec-GPC") !== "1";
-  const values = { email: email.slice(0, 254), message: message.slice(0, 2_000), measurement };
-
-  if (!emailPattern.test(email) || email.length > 254 || !message || message.length > 2_000 || fields.get("website") !== "") {
-    return { ok: false, status: 400, error: "Enter a valid reply email and a message of up to 2,000 characters.", values };
+  const role = fields.get("role")?.trim() ?? "";
+  const values = { email: email.slice(0, 254), message: message.slice(0, 2000), role };
+  if (!emailPattern.test(email) || email.length > 254 || fields.get("website") !== "") {
+    return { ok: false, kind, status: 400, error: "Enter a valid email address and try again.", values };
   }
-
+  if ((!message && kind !== "beta") || message.length > 2000) {
+    return { ok: false, kind, status: 400, error: "Enter a message of up to 2,000 characters.", values };
+  }
+  if (role && ((kind !== "beta" && kind !== "chord") || !inquiryRoles.some(option => option === role))) {
+    return { ok: false, kind, status: 400, error: "Select a role from the list or leave it blank.", values };
+  }
   try {
     const key = request.headers.get("CF-Connecting-IP") ?? "local";
     const { success } = await services.SUPPORT_RATE_LIMITER.limit({ key });
-    if (!success) {
-      return { ok: false, status: 429, error: "Too many requests. Wait a minute and try again.", values };
-    }
-
-    if (services.SUPPORT_PREVIEW === "1") return { ok: true, eventId: null };
-    if (!services.SUPPORT_EMAIL) throw new Error("Email binding unavailable");
-    const requestId = crypto.randomUUID();
+    if (!success) return { ok: false, kind, status: 429, error: "Too many requests. Wait a minute and try again.", values };
+    if (services.SUPPORT_PREVIEW === "1") return { ok: true, kind, delivery: "simulated" };
+    if (!services.SUPPORT_EMAIL || !services.SUPPORT_INBOX) throw new Error("Delivery is unavailable");
+    const details = inquiries[kind];
+    const lines = [details.subject, "Reply email: " + email, "Request: " + crypto.randomUUID()];
+    if (role) lines.push("Role: " + role);
+    if (message) lines.push("", message);
     await services.SUPPORT_EMAIL.send({
-      from: supportSender,
-      to: supportInbox,
-      replyTo: email,
-      subject: "New Urmom Systems tech-support request",
-      text: `Reply email: ${email}\nRequest: ${requestId}\n\n${message}`,
+      from: supportSender, to: services.SUPPORT_INBOX, replyTo: email,
+      subject: "Urmom Systems · " + details.subject, text: lines.join("\n"),
     });
-
-    return { ok: true, eventId: measurement ? requestId : null };
+    return { ok: true, kind, delivery: "accepted" };
   } catch {
-    console.error("Tech-support request delivery failed.");
-    return { ok: false, status: 503, error: "We couldn’t send your request. Try again or email Colin directly.", values };
+    console.error("Inquiry delivery failed.");
+    return { ok: false, kind, status: 503, error: "Your message could not be sent. Please try again later.", values };
   }
 }
 

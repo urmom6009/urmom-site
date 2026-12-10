@@ -1,0 +1,20 @@
+.inquiry-panel { max-width: 36rem; }
+.inquiry-panel form:not([hidden]) { display: grid; gap: .5rem; }
+.inquiry-panel label { font-weight: 600; }
+.inquiry-panel input:not([type="hidden"]), .inquiry-panel select, .inquiry-panel textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: .72rem;
+  border: 1px solid var(--soft-ink);
+  border-radius: 3px;
+  background: var(--hero-paper);
+  color: var(--ink);
+  font: inherit;
+}
+.inquiry-panel textarea { resize: vertical; }
+.inquiry-panel label:not(:first-of-type) { margin-top: .65rem; }
+.inquiry-panel .inquiry-hint { margin: .25rem 0; color: var(--soft-ink); font-size: .875rem; }
+.inquiry-panel .inquiry-hint a { color: var(--link); text-decoration: underline; text-underline-offset: .15em; }
+.inquiry-panel button { justify-self: start; margin-top: .5rem; cursor: pointer; }
+.inquiry-panel button:disabled { opacity: .7; cursor: wait; }
+.inquiry-panel [role="alert"] { color: var(--link); }

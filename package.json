@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "preview": "npm run build && wrangler dev --local --env preview",
+    "preview": "NEXT_PUBLIC_LOCAL_PREVIEW=1 npm run build && wrangler dev --local --env preview",
     "report:inquiries": "node scripts/inquiry-report.mjs",
     "generate-types": "wrangler types",
     "deploy": "npm run build && wrangler deploy"
