@@ -43,8 +43,7 @@ function submittedValues(fields: URLSearchParams): FormValues {
   return { email: field("email"), message: field("message"), role: field("role") };
 }
 
-function parseSubmission(body: string, path: string): Submission | InquiryFailure {
-  const fields = new URLSearchParams(body);
+function validateSubmission(fields: URLSearchParams, path: string): Submission | InquiryFailure {
   const kind = kindForPage(fields, path);
   if (!kind) return { ok: false, status: 400, error: "Choose a form on this page and try again." };
   const values = submittedValues(fields);
@@ -68,7 +67,7 @@ export async function readInquiry(request: Request): Promise<Submission | Inquir
   if (body === null) {
     return { ok: false, status: 413, error: "The request is too long. Shorten your message and try again." };
   }
-  return parseSubmission(body, url.pathname.replace(/\/$/, ""));
+  return validateSubmission(new URLSearchParams(body), url.pathname.replace(/\/$/, ""));
 }
 
 async function readFormBody(request: Request): Promise<string | null> {
