@@ -4,7 +4,7 @@ const placements = ["hero", "offerings", "service", "studio", "request", "contac
 const interests = ["none", "technical_help", "general", "chord", "systems", "workflow"] as const;
 const channels = ["direct", "search", "social", "referral", "email", "paid", "partner", "other"] as const;
 export const campaigns = ["none", "other", "technical-help", "chord-pilot", "studio-intro", "chord_phx_pilot"] as const;
-const events = ["page_view", "inquiry_click", "interest_click", "form_start", "email_click", "email_prepared", "walkthrough_view"] as const;
+const events = ["page_view", "inquiry_click", "interest_click", "form_start", "email_click", "email_prepared", "support_request_accepted", "walkthrough_view"] as const;
 
 const scopes = ["none", "personal", "team", "enterprise"] as const;
 const services = ["none", "device", "network", "workflow", "infrastructure", "other"] as const;
@@ -32,6 +32,7 @@ export function parseInteraction(value: unknown): string[] | undefined {
     blobs.push(item);
   }
   if (record.event !== "email_prepared" && (record.scope !== "none" || record.service !== "none")) return;
+  if (record.event === "support_request_accepted" && (record.page !== "/tech-support" || record.placement !== "request" || record.interest !== "technical_help")) return;
   return blobs;
 }
 

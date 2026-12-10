@@ -46,7 +46,7 @@ async function report() {
     SELECT blob2 AS page, blob3 AS placement, blob4 AS interest, blob1 AS event,
            SUM(_sample_interval) AS events
     ${weeklyEvents}
-      AND blob1 IN ('inquiry_click', 'interest_click', 'form_start', 'email_click', 'email_prepared')
+      AND blob1 IN ('inquiry_click', 'interest_click', 'form_start', 'email_click', 'email_prepared', 'support_request_accepted')
     GROUP BY page, placement, interest, event
     ORDER BY events DESC, page, placement
     FORMAT JSON
@@ -94,7 +94,8 @@ async function report() {
     console.log("\nBooking email drafts by support scope and service");
     console.table(byService);
   }
-  console.log("\nemail_prepared counts handoffs to an email app. Sending and appointment confirmation happen off-site.");
+  console.log("\nsupport_request_accepted counts production support submissions acknowledged by the email binding and observed by the browser.");
+  console.log("email_prepared counts handoffs to an email app. Sending and appointment confirmation happen off-site.");
 }
 
 report().catch((error) => {

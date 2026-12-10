@@ -102,7 +102,7 @@ export function startAnalytics() {
     }
     if (link.origin !== location.origin) return;
     const target = publicPage(link.pathname);
-    if (target === page && !(target === "/book" && link.hash === "#request")) return;
+    if (target === page && !((target === "/book" || target === "/tech-support") && link.hash === "#request")) return;
     if (target === "/book" || target === "/tech-support") record("inquiry_click", placement, "technical_help");
     else if (target === "/contact") record("inquiry_click", placement, "general");
     else if (target === "/chord" || target === "/systems") record("interest_click", placement, target === "/chord" ? "chord" : "systems");
@@ -110,8 +110,10 @@ export function startAnalytics() {
   document.addEventListener("click", click, { signal });
   document.addEventListener("auxclick", event => { if (event.button === 1) click(event); }, { signal });
 
+  const supportForm = document.querySelector<HTMLFormElement>("[data-support-form]");
+  supportForm?.addEventListener("support:request-sent", () => record("support_request_accepted", "request", "technical_help"), { once: true, signal });
   const form = document.querySelector<HTMLFormElement>("#booking-request");
-  form?.addEventListener("input", () => record("form_start", "request", "technical_help"), { once: true, signal });
+  (supportForm ?? form)?.addEventListener("input", () => record("form_start", "request", "technical_help"), { once: true, signal });
   form?.addEventListener("booking:email-prepared", () => {
     const selected = (name: string) => {
       const field = form.elements.namedItem(name);

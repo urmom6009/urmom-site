@@ -30,9 +30,12 @@ Run `npm run report:inquiries` with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_
 | `walkthrough_view` | At least half the fictional slot example came into view, or a visitor first used a link or control in the walkthrough. Counted once per page load |
 | `interest_click` | A visitor followed a link to Chord or Systems |
 | `inquiry_click` | A visitor followed a booking or contact CTA, including the booking form anchor |
-| `form_start` | First edit to the booking form on this page load |
+| `form_start` | First edit to the booking or Phoenix support form on this page load; the page path identifies which form |
 | `email_click` | A visitor used a direct email link (general, workflow, Chord feedback, or technical help) |
 | `email_prepared` | The booking form validated and handed a prepared message to the browser |
+| `support_request_accepted` | The `/tech-support/` browser form received a production HTTP 201 acknowledgement after the email binding accepted delivery |
+
+The support count excludes simulated submissions, rejected requests, visitors who disable JavaScript, and visitors using Do Not Track or Global Privacy Control. It counts accepted delivery requests. A reply or completed appointment must be reconciled separately. Only fixed event, page, placement, and attribution categories enter this report. Email addresses, messages, and ad event IDs stay out of it. The optional advertising pixel is independent.
 
 A booking email handoff cannot confirm an email was sent, a request was received, or a session was booked. Counts measure actions and can include repeat visits. The aggregate report cannot reconstruct an individual's journey.
 

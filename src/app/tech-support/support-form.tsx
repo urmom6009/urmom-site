@@ -31,6 +31,9 @@ export default function SupportForm() {
       const response = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body });
       const result = await response.json();
       if (!response.ok) { setError(result.error || "We couldn’t send your request. Please try again."); return; }
+      if (response.status !== 201 || !(result.eventId === null || typeof result.eventId === "string")) {
+        throw new Error("Missing support request acknowledgement");
+      }
       setConfirmation(result.preview ? "Preview complete. No email was sent." : delivered);
       if (result.preview) return;
       form.dispatchEvent(new Event("support:request-sent", { bubbles: true }));
