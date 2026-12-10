@@ -9,9 +9,34 @@ interface Props {
   businessService: string;
 }
 
+function listenForDismissal(element: HTMLElement) {
+  function dismiss(event: Event) {
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    element.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(detail => {
+      if (!detail.contains(target)) detail.open = false;
+    });
+  }
+  function escape(event: KeyboardEvent) {
+    if (event.key !== "Escape") return;
+    const open = element.querySelector<HTMLDetailsElement>("details[open]");
+    if (!open) return;
+    open.open = false;
+    open.querySelector("summary")?.focus();
+  }
+  document.addEventListener("pointerdown", dismiss);
+  document.addEventListener("focusin", dismiss);
+  document.addEventListener("keydown", escape);
+  return () => {
+    document.removeEventListener("pointerdown", dismiss);
+    document.removeEventListener("focusin", dismiss);
+    document.removeEventListener("keydown", escape);
+  };
+}
+
 export default function MainNav({ homeService, businessService }: Props) {
   const nav = useRef<HTMLElement>(null);
-  const pathname = usePathname();
+  const pathname = usePathname()?.replace(/\/$/, "");
   const groups = [
     { label: "Services", links: [
       { href: homeService, path: "/home", label: "Home tech support" },
@@ -24,30 +49,7 @@ export default function MainNav({ homeService, businessService }: Props) {
   ];
 
   useEffect(() => {
-    const element = nav.current;
-    if (!element) return;
-    function dismiss(event: Event) {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      element?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(detail => {
-        if (!detail.contains(target)) detail.open = false;
-      });
-    }
-    function escape(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      const open = element?.querySelector<HTMLDetailsElement>("details[open]");
-      if (!open) return;
-      open.open = false;
-      open.querySelector("summary")?.focus();
-    }
-    document.addEventListener("pointerdown", dismiss);
-    document.addEventListener("focusin", dismiss);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", dismiss);
-      document.removeEventListener("focusin", dismiss);
-      document.removeEventListener("keydown", escape);
-    };
+    if (nav.current) return listenForDismissal(nav.current);
   }, []);
 
   return (
@@ -59,7 +61,7 @@ export default function MainNav({ homeService, businessService }: Props) {
             <ul>
               {group.links.map(({ href, path, label }) => (
                 <li key={path}>
-                  <a href={href} aria-current={pathname?.replace(/\/$/, "") === path ? "page" : undefined}>{label}</a>
+                  <a href={href} aria-current={pathname === path ? "page" : undefined}>{label}</a>
                 </li>
               ))}
             </ul>

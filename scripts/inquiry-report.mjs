@@ -23,6 +23,37 @@ async function query(sql) {
   return data;
 }
 
+async function reportChordPilot() {
+  const pilot = await query(`
+    SELECT blob6 AS channel, blob10 AS source, blob11 AS medium, blob12 AS creative,
+           blob1 AS event, blob4 AS interest, SUM(_sample_interval) AS events
+    ${weeklyEvents}
+      AND blob7 = 'chord_phx_pilot'
+      AND (
+        (blob1 = 'page_view' AND blob2 = blob5 AND blob2 IN ('/', '/chord'))
+        OR (blob1 = 'walkthrough_view' AND blob4 = 'chord')
+        OR (blob1 = 'email_click' AND blob4 = 'chord')
+        OR (blob1 = 'inquiry_accepted' AND blob4 IN ('chord', 'beta'))
+      )
+    GROUP BY channel, source, medium, creative, event, interest
+    ORDER BY channel, source, medium, creative, event, interest
+    FORMAT JSON
+  `);
+  console.log("\nChord Phoenix pilot · Past 7 days");
+  if (pilot.length) {
+    const labels = {
+      page_view: "Landing page views (includes reloads)",
+      walkthrough_view: "Walkthrough views (earlier site)",
+      email_click: "Feedback email clicks",
+      inquiry_accepted: "Accepted Chord feedback",
+    };
+    console.table(pilot.map(({ event, interest, ...dimensions }) => ({
+      ...dimensions,
+      action: event === "inquiry_accepted" && interest === "beta" ? "Accepted beta signups" : labels[event],
+    })));
+  } else console.log("No pilot landing views, walkthrough views, feedback email clicks, feedback submissions, or beta signups were recorded.");
+}
+
 async function report() {
   if (!accountId || !token) {
     throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN to read the inquiry report.");
@@ -72,34 +103,7 @@ async function report() {
     console.table(outcomes.map(({ event, ...row }) => ({ ...row, event, outcome: outcomeLabels[event] })));
   } else console.log("No accepted inquiries or booking email drafts were recorded.");
 
-  const pilot = await query(`
-    SELECT blob6 AS channel, blob10 AS source, blob11 AS medium, blob12 AS creative,
-           blob1 AS event, blob4 AS interest, SUM(_sample_interval) AS events
-    ${weeklyEvents}
-      AND blob7 = 'chord_phx_pilot'
-      AND (
-        (blob1 = 'page_view' AND blob2 = blob5 AND blob2 IN ('/', '/chord'))
-        OR (blob1 = 'walkthrough_view' AND blob4 = 'chord')
-        OR (blob1 = 'email_click' AND blob4 = 'chord')
-        OR (blob1 = 'inquiry_accepted' AND blob4 IN ('chord', 'beta'))
-      )
-    GROUP BY channel, source, medium, creative, event, interest
-    ORDER BY channel, source, medium, creative, event, interest
-    FORMAT JSON
-  `);
-  console.log("\nChord Phoenix pilot · Past 7 days");
-  if (pilot.length) {
-    const labels = {
-      page_view: "Landing page views (includes reloads)",
-      walkthrough_view: "Walkthrough views (earlier site)",
-      email_click: "Feedback email clicks",
-      inquiry_accepted: "Accepted Chord feedback",
-    };
-    console.table(pilot.map(({ event, interest, ...dimensions }) => ({
-      ...dimensions,
-      action: event === "inquiry_accepted" && interest === "beta" ? "Accepted beta signups" : labels[event],
-    })));
-  } else console.log("No pilot landing views, walkthrough views, feedback email clicks, feedback submissions, or beta signups were recorded.");
+  await reportChordPilot();
   console.log(feedbackReview);
 
   console.log("\nInquiry clicks, form starts and expressions of interest by page and placement");

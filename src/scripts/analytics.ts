@@ -59,6 +59,52 @@ function entryContext(page: Interaction["page"], clientNavigation: boolean): Att
   return { landing: page, channel, campaign, source, medium, creative };
 }
 
+function siteDestination(link: HTMLAnchorElement): URL | undefined {
+  if (link.protocol !== "https:" && link.protocol !== "http:") return;
+  const destination = new URL(link.href);
+  if (ownedLink(destination) && ownedLink(new URL(location.href))) {
+    // The Worker serves service pages on the support host, even when a link is relative.
+    const route = destination.pathname.replace(/\/$/, "");
+    destination.host = new URL(isServicePath(route) ? supportOrigin : siteURL).host;
+  } else if (destination.origin !== location.origin) {
+    return;
+  }
+  return destination;
+}
+
+function forwardAttribution(link: HTMLAnchorElement, destination: URL, context: Attribution) {
+  if (destination.origin === location.origin || paused()) return;
+  const hasCampaignTag = [...destination.searchParams.keys()].some(key => key.startsWith("utm_"));
+  if (hasCampaignTag) return;
+  destination.searchParams.set("studio_entry", context.landing);
+  destination.searchParams.set("studio_channel", context.channel);
+  const tags = { utm_source: context.source, utm_medium: context.medium, utm_campaign: context.campaign, utm_content: context.creative };
+  for (const [key, value] of Object.entries(tags)) {
+    if (value !== "none") destination.searchParams.set(key, value);
+  }
+  link.href = destination.href;
+}
+
+type Page = Interaction["page"];
+type LinkAction = { event: "inquiry_click" | "interest_click"; interest: Interaction["interest"] };
+const pageActions = new Map<Page, LinkAction>([
+  ["/contact", { event: "inquiry_click", interest: "general" }],
+  ["/tech-support", { event: "inquiry_click", interest: "technical_help" }],
+  ["/book", { event: "inquiry_click", interest: "technical_help" }],
+  ["/home", { event: "interest_click", interest: "home_support" }],
+  ["/sm-biz", { event: "interest_click", interest: "small_business_support" }],
+  ["/chord", { event: "interest_click", interest: "chord" }],
+  ["/systems", { event: "interest_click", interest: "systems" }],
+]);
+
+function linkAction(page: Page, target: Page, destination: URL): LinkAction | undefined {
+  const form = formKinds.find(kind => target === inquiries[kind].path && destination.hash === "#" + inquiries[kind].anchor);
+  if (form) return { event: "inquiry_click", interest: form };
+  const action = pageActions.get(target);
+  if (target !== page) return action;
+  if (action?.event === "interest_click" && destination.origin !== location.origin) return action;
+}
+
 export function startAnalytics() {
   const activePage = publicPage(location.pathname);
   if (!activePage || paused()) return;
@@ -89,37 +135,13 @@ export function startAnalytics() {
       record("email_click", placement, mailInterest(link, page));
       return;
     }
-    if (link.protocol !== "https:" && link.protocol !== "http:") return;
-    const destination = new URL(link.href);
-    // Follow the same cross-host service routes as the Worker, including relative header/footer links.
-    if (ownedLink(destination) && ownedLink(new URL(location.href))) {
-      const route = destination.pathname.replace(/\/$/, "");
-      destination.host = new URL(isServicePath(route) ? supportOrigin : siteURL).host;
-    }
-    const crossHost = destination.origin !== location.origin;
-    if (crossHost && !(ownedLink(destination) && ownedLink(new URL(location.href)))) return;
+    const destination = siteDestination(link);
+    if (!destination) return;
     const target = publicPage(destination.pathname);
     if (!target) return;
-    if (crossHost && !paused() && ![...destination.searchParams.keys()].some(key => key.startsWith("utm_"))) {
-      destination.searchParams.set("studio_entry", context.landing);
-      destination.searchParams.set("studio_channel", context.channel);
-      for (const [key, value] of [["utm_source", context.source], ["utm_medium", context.medium], ["utm_campaign", context.campaign], ["utm_content", context.creative]]) {
-        if (value !== "none") destination.searchParams.set(key, value);
-      }
-      link.href = destination.href;
-    }
-
-    const formKind = formKinds.find(kind => target === inquiries[kind].path && destination.hash === "#" + inquiries[kind].anchor);
-    if (formKind) {
-      record("inquiry_click", placement, formKind);
-    } else if (target === "/contact" && target !== page) {
-      record("inquiry_click", placement, "general");
-    } else if ((target === "/tech-support" || target === "/book") && target !== page) {
-      record("inquiry_click", placement, "technical_help");
-    } else if (target !== page || crossHost) {
-      if (target === "/home" || target === "/sm-biz") record("interest_click", placement, target === "/home" ? "home_support" : "small_business_support");
-      else if (target === "/chord" || target === "/systems") record("interest_click", placement, target === "/chord" ? "chord" : "systems");
-    }
+    forwardAttribution(link, destination, context);
+    const action = linkAction(page, target, destination);
+    if (action) record(action.event, placement, action.interest);
   }
   document.addEventListener("click", click, { capture: true, signal });
   document.addEventListener("auxclick", event => { if (event.button === 1) click(event); }, { capture: true, signal });

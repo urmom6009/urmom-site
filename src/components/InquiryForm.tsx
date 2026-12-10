@@ -4,6 +4,23 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { inquiries, inquiryRoles, type InquiryKind } from "@/lib/inquiries";
 import "./inquiry-form.css";
 
+type InquiryReply = { delivery: "accepted" | "simulated" } | { error: string };
+const unconfirmed = "Delivery could not be confirmed. Please try again.";
+
+async function postInquiry(form: HTMLFormElement): Promise<InquiryReply> {
+  const fields = new URLSearchParams();
+  new FormData(form).forEach((value, name) => {
+    if (typeof value === "string") fields.append(name, value);
+  });
+  const response = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: fields });
+  const result = await response.json();
+  if (!response.ok) return { error: result.error || "Your message could not be sent. Please try again." };
+
+  const acknowledged = ["accepted", "simulated"].includes(result.delivery);
+  if (response.status !== 201 || !acknowledged) return { error: unconfirmed };
+  return { delivery: result.delivery };
+}
+
 export default function InquiryForm({ kind }: { kind: InquiryKind }) {
   const details = inquiries[kind];
   const prefix = kind === "technical_help" ? "support" : kind;
@@ -23,17 +40,11 @@ export default function InquiryForm({ kind }: { kind: InquiryKind }) {
     submitting.current = true;
     setPending(true);
     setError("");
-    const fields = new URLSearchParams();
-    new FormData(form).forEach((value, name) => { if (typeof value === "string") fields.append(name, value); });
     try {
-      const response = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: fields });
-      const result = await response.json();
-      if (!response.ok) {
-        setError(result.error || "Your message could not be sent. Please try again.");
+      const result = await postInquiry(form);
+      if ("error" in result) {
+        setError(result.error);
         return;
-      }
-      if (response.status !== 201 || (result.delivery !== "accepted" && result.delivery !== "simulated")) {
-        throw new Error("Missing delivery acknowledgement");
       }
       if (result.delivery === "simulated") {
         setConfirmation("Preview complete. No message was sent.");
@@ -42,7 +53,7 @@ export default function InquiryForm({ kind }: { kind: InquiryKind }) {
         setConfirmation(details.confirmation);
       }
     } catch {
-      setError("Delivery could not be confirmed. Please try again.");
+      setError(unconfirmed);
     } finally {
       submitting.current = false;
       setPending(false);

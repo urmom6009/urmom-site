@@ -23,22 +23,32 @@ export function allowed<T extends string>(values: readonly T[], value: unknown):
   return typeof value === "string" && (values as readonly string[]).includes(value);
 }
 
-export function parseInteraction(value: unknown): string[] | undefined {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return;
+const fieldOrder = Object.keys(fields) as (keyof Interaction)[];
+const acceptanceRoutes = new Map<Interaction["event"], ReadonlyMap<string, string>>([
+  ["inquiry_accepted", new Map(formKinds.map(kind => [kind, inquiries[kind].path]))],
+  // Earlier versions recorded successful technical support requests under this event.
+  ["support_request_accepted", new Map([["technical_help", "/tech-support"]])],
+]);
+
+function hasAllowedFields(value: unknown): value is Interaction {
+  if (value === null || typeof value !== "object") return false;
+  if (Array.isArray(value)) return false;
   const record = value as Record<string, unknown>;
-  const schema = Object.entries(fields);
-  if (Object.keys(record).length !== schema.length) return;
-  const blobs: string[] = [];
-  for (const [key, choices] of schema) {
-    const item = record[key];
-    if (!allowed(choices, item)) return;
-    blobs.push(item);
-  }
-  if (record.event !== "email_prepared" && (record.scope !== "none" || record.service !== "none")) return;
-  if (record.event === "inquiry_accepted" && (record.placement !== "request" ||
-    !allowed(formKinds, record.interest) || inquiries[record.interest].path !== record.page)) return;
-  if (record.event === "support_request_accepted" && (record.page !== "/tech-support" || record.placement !== "request" || record.interest !== "technical_help")) return;
-  return blobs;
+  return Object.keys(record).length === fieldOrder.length
+    && fieldOrder.every(key => allowed(fields[key], record[key]));
+}
+
+function matchesEventContext({ event, scope, service, placement, interest, page }: Interaction): boolean {
+  if (event === "email_prepared") return true;
+  if (scope !== "none" || service !== "none") return false;
+  const routes = acceptanceRoutes.get(event);
+  if (!routes) return true;
+  return placement === "request" && routes.get(interest) === page;
+}
+
+export function parseInteraction(value: unknown): string[] | undefined {
+  if (!hasAllowedFields(value) || !matchesEventContext(value)) return;
+  return fieldOrder.map(key => value[key]);
 }
 
 export function isAttribution(value: unknown): value is Attribution {

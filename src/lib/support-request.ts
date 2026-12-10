@@ -18,6 +18,71 @@ export interface SupportServices {
   SUPPORT_PREVIEW?: string;
 }
 
+type Submission = { kind: InquiryKind; values: FormValues };
+type Failure = Extract<RequestResult, { ok: false }>;
+
+function validRole(role: string, kind: InquiryKind): boolean {
+  if (!role) return true;
+  if (kind !== "beta" && kind !== "chord") return false;
+  return inquiryRoles.some(option => option === role);
+}
+
+function fieldError({ kind, values }: Submission, honeypot: string | null): string | undefined {
+  const { email, message, role } = values;
+  const validEmail = email.length <= 254 && emailPattern.test(email);
+  if (!validEmail || honeypot !== "") {
+    return "Enter a valid email address and try again.";
+  }
+  const missingMessage = kind !== "beta" && !message;
+  if (missingMessage || message.length > 2000) {
+    return "Enter a message of up to 2,000 characters.";
+  }
+  if (!validRole(role, kind)) return "Select a role from the list or leave it blank.";
+}
+
+function parseSubmission(body: string, path: string): Submission | Failure {
+  const fields = new URLSearchParams(body);
+  const kind = fields.get("kind") ?? (path === "/tech-support" ? "technical_help" : "");
+  if (!isInquiryKind(kind) || inquiries[kind].path !== path) {
+    return { ok: false, status: 400, error: "Choose a form on this page and try again." };
+  }
+  const field = (name: string) => (fields.get(name) ?? "").trim();
+  const values = { email: field("email"), message: field("message"), role: field("role") };
+  const submission = { kind, values };
+  const error = fieldError(submission, fields.get("website"));
+  if (!error) return submission;
+  return { ok: false, kind, status: 400, error, values: {
+    email: values.email.slice(0, 254), message: values.message.slice(0, 2000), role: values.role,
+  } };
+}
+
+async function sendEmail(services: SupportServices, { kind, values }: Submission) {
+  if (!services.SUPPORT_EMAIL || !services.SUPPORT_INBOX) throw new Error("Delivery is unavailable");
+  const { email, message, role } = values;
+  const subject = inquiries[kind].subject;
+  const lines = [subject, "Reply email: " + email, "Request: " + crypto.randomUUID()];
+  if (role) lines.push("Role: " + role);
+  if (message) lines.push("", message);
+  await services.SUPPORT_EMAIL.send({
+    from: supportSender, to: services.SUPPORT_INBOX, replyTo: email,
+    subject: "Urmom Systems · " + subject, text: lines.join("\n"),
+  });
+}
+
+async function deliverSubmission(services: SupportServices, key: string, submission: Submission): Promise<RequestResult> {
+  const { kind, values } = submission;
+  try {
+    const { success } = await services.SUPPORT_RATE_LIMITER.limit({ key });
+    if (!success) return { ok: false, kind, status: 429, error: "Too many requests. Wait a minute and try again.", values };
+    if (services.SUPPORT_PREVIEW === "1") return { ok: true, kind, delivery: "simulated" };
+    await sendEmail(services, submission);
+    return { ok: true, kind, delivery: "accepted" };
+  } catch {
+    console.error("Inquiry delivery failed.");
+    return { ok: false, kind, status: 503, error: "Your message could not be sent. Please try again later.", values };
+  }
+}
+
 export async function submitInquiry(request: Request, services: SupportServices): Promise<RequestResult> {
   const url = new URL(request.url);
   if (request.headers.get("Origin") !== url.origin) {
@@ -30,44 +95,9 @@ export async function submitInquiry(request: Request, services: SupportServices)
   if (body === null) {
     return { ok: false, status: 413, error: "The request is too long. Shorten your message and try again." };
   }
-  const path = url.pathname.replace(/\/$/, "");
-  const fields = new URLSearchParams(body);
-  const kind = fields.get("kind") ?? (path === "/tech-support" ? "technical_help" : "");
-  if (!isInquiryKind(kind) || inquiries[kind].path !== path) {
-    return { ok: false, status: 400, error: "Choose a form on this page and try again." };
-  }
-  const email = fields.get("email")?.trim() ?? "";
-  const message = fields.get("message")?.trim() ?? "";
-  const role = fields.get("role")?.trim() ?? "";
-  const values = { email: email.slice(0, 254), message: message.slice(0, 2000), role };
-  if (!emailPattern.test(email) || email.length > 254 || fields.get("website") !== "") {
-    return { ok: false, kind, status: 400, error: "Enter a valid email address and try again.", values };
-  }
-  if ((!message && kind !== "beta") || message.length > 2000) {
-    return { ok: false, kind, status: 400, error: "Enter a message of up to 2,000 characters.", values };
-  }
-  if (role && ((kind !== "beta" && kind !== "chord") || !inquiryRoles.some(option => option === role))) {
-    return { ok: false, kind, status: 400, error: "Select a role from the list or leave it blank.", values };
-  }
-  try {
-    const key = request.headers.get("CF-Connecting-IP") ?? "local";
-    const { success } = await services.SUPPORT_RATE_LIMITER.limit({ key });
-    if (!success) return { ok: false, kind, status: 429, error: "Too many requests. Wait a minute and try again.", values };
-    if (services.SUPPORT_PREVIEW === "1") return { ok: true, kind, delivery: "simulated" };
-    if (!services.SUPPORT_EMAIL || !services.SUPPORT_INBOX) throw new Error("Delivery is unavailable");
-    const details = inquiries[kind];
-    const lines = [details.subject, "Reply email: " + email, "Request: " + crypto.randomUUID()];
-    if (role) lines.push("Role: " + role);
-    if (message) lines.push("", message);
-    await services.SUPPORT_EMAIL.send({
-      from: supportSender, to: services.SUPPORT_INBOX, replyTo: email,
-      subject: "Urmom Systems · " + details.subject, text: lines.join("\n"),
-    });
-    return { ok: true, kind, delivery: "accepted" };
-  } catch {
-    console.error("Inquiry delivery failed.");
-    return { ok: false, kind, status: 503, error: "Your message could not be sent. Please try again later.", values };
-  }
+  const submission = parseSubmission(body, url.pathname.replace(/\/$/, ""));
+  if ("ok" in submission) return submission;
+  return deliverSubmission(services, request.headers.get("CF-Connecting-IP") ?? "local", submission);
 }
 
 async function readFormBody(request: Request): Promise<string | null> {
