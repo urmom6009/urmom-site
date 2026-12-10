@@ -1,0 +1,41 @@
+.about-page .founder-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.6fr);
+  gap: clamp(2rem, 7vw, 7rem);
+  align-items: center;
+}
+.about-page .founder-intro h1 { font-size: clamp(2.5rem, 5.6vw, 4rem); line-height: 1.04; }
+.about-page .founder-intro .lead, .about-page .about-body p { font-size: clamp(1rem, 1.55vw, 1.125rem); line-height: 1.55; }
+.about-page .content-band h2 { font-size: clamp(1.75rem, 3.3vw, 2.5rem); line-height: 1.12; }
+.about-page .founder-photo {
+  width: 100%;
+  max-width: 23rem;
+  height: auto;
+  margin: 0;
+  justify-self: end;
+}
+.about-page .founder-contact { margin-top: .7rem; }
+.about-page .about-body p {
+  max-width: 55ch;
+  line-height: 1.6;
+  margin: 0 0 1.1rem;
+}
+.about-page .about-links {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem 1.6rem;
+  flex-wrap: wrap;
+}
+.about-page #contact,
+.about-page #resume {
+  scroll-margin-top: 5rem;
+}
+@media (max-width: 740px) {
+  .about-page .founder-intro {
+    grid-template-columns: 1fr;
+  }
+  .about-page .founder-photo {
+    justify-self: start;
+    max-width: 19rem;
+  }
+}

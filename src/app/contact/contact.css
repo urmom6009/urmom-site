@@ -1,0 +1,32 @@
+.contact-page .contact-intro {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-block: clamp(3.25rem, 7vw, 7rem);
+}
+.contact-page .contact-intro h1 {
+  margin: .18em 0 .23em;
+  font-size: clamp(2.5rem, 5.6vw, 4rem);
+  line-height: 1.04;
+}
+.contact-page .lead { max-width: 45ch; font-size: clamp(1rem, 1.55vw, 1.125rem); line-height: 1.55; }
+.contact-page .email-address {
+  margin-top: 1rem;
+  max-width: 100%;
+  font-size: 1.125rem;
+  letter-spacing: -.035em;
+}
+.contact-page .feedback-card { padding: clamp(1.65rem, 3vw, 3rem); background: var(--night); color: var(--ice); border: 1px solid #353544; }
+.contact-page .feedback-card h2 { max-width: 14ch; font-size: clamp(1.75rem, 3.3vw, 2.5rem); line-height: 1.12; }
+.contact-page .feedback-card p { margin: .85rem 0 1.4rem; color: #F6F9FB; line-height: 1.55; max-width: 33ch; }
+.contact-page .feedback-card .action-link { color: var(--night); background: var(--pink); }
+.contact-page .feedback-card .action-link:hover { background: var(--ice); }
+.contact-page .feedback-card :focus-visible { outline-color: var(--ice); }
+.contact-page .contact-options { border-top: 1px solid var(--rule); padding-block: clamp(2.5rem, 5vw, 5rem); }
+.contact-page .contact-options h2 { font-size: clamp(1.75rem, 3.3vw, 2.5rem); line-height: 1.12; }
+.contact-page .contact-options ul { display: flex; flex-wrap: wrap; gap: .3rem 2rem; padding: 0; margin: .75rem 0 0; list-style: none; }
+@media (max-width: 740px) {
+  .contact-page .contact-intro { grid-template-columns: minmax(0, 1fr); }
+  .contact-page .feedback-card h2, .contact-page .feedback-card p { max-width: none; }
+}

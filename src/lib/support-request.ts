@@ -3,12 +3,19 @@ const supportSender = "requests@notify.urmom.systems";
 const maxBodyBytes = 32 * 1024;
 const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 
-type FormValues = { email: string; message: string; measurement: boolean };
-type RequestResult =
+export type FormValues = { email: string; message: string; measurement: boolean };
+export type RequestResult =
   | { ok: true; eventId: string | null }
   | { ok: false; status: number; error: string; values?: FormValues };
 
-type SupportServices = Pick<Env, "SUPPORT_EMAIL" | "SUPPORT_RATE_LIMITER">;
+export interface SupportServices {
+  SUPPORT_EMAIL?: {
+    send(message: { from: string; to: string; replyTo: string; subject: string; text: string }): Promise<unknown>;
+  };
+  SUPPORT_RATE_LIMITER: { limit(input: { key: string }): Promise<{ success: boolean }> };
+  SUPPORT_PREVIEW?: string;
+  PUBLIC_OPENAI_ADS_PIXEL_ID?: string;
+}
 
 export async function submitSupportRequest(request: Request, services: SupportServices): Promise<RequestResult> {
   const origin = request.headers.get("Origin");
@@ -28,7 +35,8 @@ export async function submitSupportRequest(request: Request, services: SupportSe
   const fields = new URLSearchParams(body);
   const email = fields.get("email")?.trim() ?? "";
   const message = fields.get("message")?.trim() ?? "";
-  const measurement = fields.get("measurement") === "yes";
+  const measurement = fields.get("measurement") === "yes" && Boolean(services.PUBLIC_OPENAI_ADS_PIXEL_ID)
+    && request.headers.get("DNT") !== "1" && request.headers.get("Sec-GPC") !== "1";
   const values = { email: email.slice(0, 254), message: message.slice(0, 2_000), measurement };
 
   if (!emailPattern.test(email) || email.length > 254 || !message || message.length > 2_000 || fields.get("website") !== "") {
@@ -42,6 +50,8 @@ export async function submitSupportRequest(request: Request, services: SupportSe
       return { ok: false, status: 429, error: "Too many requests. Wait a minute and try again.", values };
     }
 
+    if (services.SUPPORT_PREVIEW === "1") return { ok: true, eventId: null };
+    if (!services.SUPPORT_EMAIL) throw new Error("Email binding unavailable");
     const requestId = crypto.randomUUID();
     await services.SUPPORT_EMAIL.send({
       from: supportSender,

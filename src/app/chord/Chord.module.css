@@ -1,0 +1,83 @@
+.chordHero {
+  background: var(--night, #08080b);
+  color: var(--ice, #c5f0ff);
+}
+
+.chordIntro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+  gap: clamp(2rem, 8vw, 8rem);
+  align-items: center;
+  padding-block: clamp(3rem, 6.5vw, 6rem);
+}
+
+.chordHero :global(.kicker) {
+  color: var(--ice, #c5f0ff);
+  font-size: .875rem;
+  text-transform: none;
+  letter-spacing: .015em;
+}
+
+.chordIntro :global(.kicker) span {
+  padding-inline: .3em;
+  color: #a6a7b8;
+}
+
+.chordIntro h1 {
+  font-size: clamp(2.5rem, 5.5vw, 4rem);
+  line-height: 1.04;
+  margin: .28em 0 .25em;
+}
+
+.productLead {
+  max-width: 42ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: #c3c4d2;
+}
+
+.chordHero :global(.action-link) {
+  margin-top: 1.5rem;
+  background: var(--pink, #ff007a);
+  color: var(--night, #08080b);
+}
+
+.chordHero :global(.action-link):hover {
+  background: #ff419c;
+}
+
+.chordHero a:focus-visible {
+  outline-color: var(--ice, #c5f0ff);
+}
+
+.workflowCopy {
+  padding-left: clamp(1.5rem, 4vw, 4rem);
+  border-left: 1px solid #353544;
+}
+
+.workflowCopy h2 {
+  margin: 0 0 .5em;
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: 1.12;
+}
+
+.workflowCopy p {
+  color: #c3c4d2;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.workflowCopy p + p {
+  margin-top: .8em;
+}
+
+@media (max-width: 45rem) {
+  .chordIntro {
+    grid-template-columns: 1fr;
+  }
+  .workflowCopy {
+    padding: 1.6rem 0 0;
+    border: 0;
+    border-top: 1px solid #353544;
+  }
+}

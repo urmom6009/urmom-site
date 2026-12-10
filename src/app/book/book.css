@@ -1,0 +1,70 @@
+.book-page .book-hero {
+  padding-block: clamp(3rem, 6.5vw, 6.5rem);
+  background: var(--night);
+  color: var(--ice);
+}
+.book-page .book-grid, .book-page .request-section {
+  display: grid;
+  grid-template-columns: 1.12fr .88fr;
+  align-items: start;
+  gap: clamp(2.25rem, 8vw, 8rem);
+}
+.book-page h1 {
+  max-width: 12ch;
+  margin: .18em 0 .25em;
+  font-size: clamp(2.5rem, 5.6vw, 4rem);
+  line-height: 1.04;
+}
+.book-page .book-lead { max-width: 46ch; color: #F6F9FB; font-size: clamp(1rem, 1.55vw, 1.125rem); line-height: 1.55; }
+.book-page .book-hero .action-link { margin-top: 1.5rem; background: var(--pink); color: var(--night); }
+.book-page .book-hero .action-link:hover { background: var(--ice); }
+.book-page .book-hero :focus-visible { outline-color: var(--ice); }
+.book-page .service-list { align-self: center; }
+.book-page .service-list > div { padding-block: 1.05rem; border-top: 1px solid #353544; }
+.book-page .service-list > div:last-child { border-bottom: 1px solid #353544; }
+.book-page .service-list h2 { font-size: clamp(1.75rem, 2.3vw, 2rem); line-height: 1.12; letter-spacing: -.035em; }
+.book-page .service-list p { margin-top: .4rem; max-width: 42ch; color: #A6A7B8; font-size: 1rem; line-height: 1.55; }
+.book-page .request-section {
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  padding-block: clamp(3rem, 6.5vw, 6.5rem);
+  scroll-margin-top: 1rem;
+}
+.book-page .request-intro h2 { font-size: clamp(1.75rem, 3.3vw, 2.5rem); line-height: 1.12; }
+.book-page .request-intro p { margin: 1rem 0 .55rem; color: var(--soft-ink); line-height: 1.6; max-width: 37ch; }
+.book-page fieldset { min-width: 0; border: 0; padding: 0; margin: 0 0 2rem; }
+.book-page legend {
+  width: 100%;
+  padding: 0 0 .55rem;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 1.1rem;
+  font-weight: 600;
+  font-size: 1.4rem;
+  letter-spacing: -.035em;
+}
+.book-page .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem 1rem; }
+.book-page .field { min-width: 0; display: flex; flex-direction: column; gap: .4rem; }
+.book-page .field.full { grid-column: 1 / -1; }
+.book-page label { font-size: .875rem; line-height: 1.4; font-weight: 600; }
+.book-page label span, .book-page .form-note { font-size: .875rem; color: var(--soft-ink); font-weight: 400; }
+.book-page input, .book-page select, .book-page textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: .6rem .7rem;
+  border: 1px solid light-dark(#687585, #767888);
+  border-radius: 3px;
+  background: var(--hero-paper);
+  color: var(--ink);
+  font: inherit;
+}
+.book-page textarea { resize: vertical; }
+.book-page button.action-link { border: 0; cursor: pointer; }
+@media (max-width: 740px) {
+  .book-page .book-grid, .book-page .request-section { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .book-page .request-intro h2 { max-width: none; }
+}
+@media (max-width: 540px) {
+  .book-page .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .book-page .field.full { grid-column: auto; }
+}
+.book-page .phoenix-link { color: var(--ice); text-decoration: underline; text-underline-offset: .18em; }
